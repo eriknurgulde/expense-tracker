@@ -4,30 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
         }
         
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: "DM Sans", sans-serif;
+            font-optical-sizing: auto;
+
             max-width: 500px;
             margin: 0 auto;
             padding: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #141414;
             min-height: 100vh;
         }
         
         .container {
-            background: white;
-            border-radius: 20px;
+            background: #26272b;
+            border-radius: 0px;
             padding: 30px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             margin-top: 20px;
         }
         
         h1 {
-            color: #202124;
+            color: #e9e9e9;
             text-align: center;
             margin-bottom: 30px;
             font-size: 28px;
@@ -44,7 +49,7 @@
             flex: 1;
             padding: 15px;
             border: none;
-            border-radius: 12px;
+            border-radius: 0px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
@@ -53,19 +58,21 @@
         }
         
         .type-btn.needs {
-            background-color: #e8f0fe;
-            color: #1a73e8;
-            border: 2px solid #1a73e8;
+            background-color: #1b1b1b;
+            color: #cecece;
+            border: 2px solid #7a7a7a;
         }
         
         .type-btn.wants {
-            background-color: #fce8e6;
-            color: #d93025;
-            border: 2px solid #d93025;
+            background-color: #1b1b1b;
+            color: #dddddd;
+            border: 2px solid #5e5e5e;
         }
         
         .type-btn.selected {
             transform: scale(1.05);
+            color: #e6e6e6;
+            border: 3px solid #844CB8;
             box-shadow: 0 5px 15px rgba(0,0,0,0.2);
         }
         
@@ -83,16 +90,18 @@
         
         input {
             width: 100%;
+            background-color: #361C4F;
+            color: #BC9EE0;
             padding: 15px;
-            border: 2px solid #dadce0;
-            border-radius: 10px;
+            border: 2px solid #844CB8;
+            border-radius: 0px;
             font-size: 16px;
             transition: border-color 0.3s;
         }
         
         input:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: #d5b6ff;
         }
         
         /* REMOVED DOLLAR SIGN STYLES */
@@ -100,10 +109,10 @@
         button[type="submit"] {
             width: 100%;
             padding: 18px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #844CB8;
             color: white;
             border: none;
-            border-radius: 12px;
+            border-radius: 0px;
             font-size: 18px;
             font-weight: 600;
             cursor: pointer;
@@ -125,7 +134,7 @@
             text-align: center;
             margin-top: 20px;
             padding: 15px;
-            border-radius: 10px;
+            border-radius: 0px;
             display: none;
             font-weight: 500;
         }
@@ -194,11 +203,20 @@
         .sheet-info strong {
             color: #202124;
         }
+
+        a.sheet {
+        padding: 20px 60px;
+        border: 1px outset buttonborder;
+        border-radius: 3px;
+        color: buttontext;
+        background-color: buttonface;
+        text-decoration: none;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>💰 Expense Tracker</h1>
+        <h1>Bro you gotta save money</h1>
         
         <div class="type-selector">
             <button type="button" class="type-btn needs selected" data-type="Needs">Needs</button>
@@ -210,12 +228,12 @@
             
             <div class="form-group">
                 <label for="expenseName">What did you spend on?</label>
-                <input type="text" id="expenseName" placeholder="e.g., Groceries, Gas, Rent..." required autofocus>
+                <input type="text" id="expenseName" placeholder="e.g., Groceries, Gas, Lunch..." required autofocus>
             </div>
             
             <div class="form-group">
                 <label for="amount">Amount spent</label>
-                <input type="number" id="amount" min="0" step="0.01" placeholder="0.00" required>
+                <input type="number" id="amount" min="0" placeholder="0.00" required>
             </div>
             
             <button type="submit" id="submitBtn">Add to Google Sheets</button>
@@ -225,10 +243,8 @@
         
         <div id="status" class="status"></div>
         
-        <div class="sheet-info">
-            📊 <strong>Google Sheets Location:</strong><br>
-            • <span style="color: #1a73e8;">Needs</span>: Columns C & D (starting row 7)<br>
-            • <span style="color: #d93025;">Wants</span>: Columns E & F (starting row 5)
+        <div class="sheet-info">Google Sheets
+            <a href="https://docs.google.com/spreadsheets/d/1ZgF24g301_LaqNXUS_iXX3TDjzB4gvlkONK0VdRjwnk/edit?gid=0#gid=0">Google Sheets</a>
         </div>
     </div>
 
