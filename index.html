@@ -76,6 +76,10 @@
             box-shadow: 0 5px 15px rgba(0,0,0,0.2);
         }
         
+        .quick-names { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 25px; }
+        .quick-chip { padding: 8px 12px; background-color: #1b1b1b; color: #cecece; border: 2px solid #5e5e5e; border-radius: 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .quick-chip:hover, .quick-chip.picked { border-color: #844CB8; color: #e6e6e6; }
+        
         .form-group {
             margin-bottom: 25px;
         }
@@ -226,6 +230,8 @@
         <form id="expenseForm">
             <input type="hidden" id="expenseType" name="expenseType" value="Needs">
             
+        <div class="quick-names" id="quickNames"></div>
+
             <div class="form-group">
                 <label for="category">Type</label>
                 <select id="category">
@@ -300,6 +306,28 @@
         });
     });
     
+    // Quick names: [name, category, Needs/Wants] - edit this list freely
+    const QUICK_NAMES = [
+        ['Lunch','Food','Needs'], ['Groceries','Groceries','Needs'], ['Bread','Groceries','Needs'],
+        ['Bahandi','Food','Wants'], ['MacDonalds','Food','Wants'], ['Burger King','Food','Wants'],
+        ['Doner','Food','Wants'], ['Parking','Transport','Needs'], ['Onay','Transport','Needs'],
+        ['Yandex','Transport','Needs'], ['BarberShop','Health','Needs'], ['Spotify','Subscriptions','Needs'],
+        ['Movie','Entertainment','Wants']
+    ];
+    const quickBox = document.getElementById('quickNames');
+    QUICK_NAMES.forEach(([n, c, t]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'quick-chip'; b.textContent = n;
+        b.addEventListener('click', () => {
+            document.getElementById('expenseName').value = n;
+            document.getElementById('category').value = c;
+            updateTypeSelection(t);
+            quickBox.querySelectorAll('.quick-chip').forEach(x => x.classList.toggle('picked', x === b));
+            document.getElementById('amount').focus();
+        });
+        quickBox.appendChild(b);
+    });
+
     // Form submission using GET instead of POST (to avoid CORS)
     document.getElementById('expenseForm').addEventListener('submit', function(e) {
         e.preventDefault();
