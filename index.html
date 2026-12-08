@@ -1,468 +1,232 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Expense Tracker</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: "DM Sans", sans-serif;
-            font-optical-sizing: auto;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14101c">
+<title>Expense Tracker</title>
+<style>
+    :root {
+        --bg: #14101c;
+        --card: #1d1729;
+        --line: #2f2542;
+        --text: #f1ecf8;
+        --muted: #8d83a1;
+        --accent: #9b6bd6;
+        --accent-soft: #2c1f45;
+        --ok: #5ec98f;
+        --err: #ff7b86;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        justify-content: center;
+        padding: max(20px, env(safe-area-inset-top)) 16px 20px;
+    }
+    .app { width: 100%; max-width: 420px; }
 
-            max-width: 500px;
-            margin: 0 auto;
-            padding: 20px;
-            background: #141414;
-            min-height: 100vh;
-        }
-        
-        .container {
-            background: #26272b;
-            border-radius: 0px;
-            padding: 30px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            margin-top: 20px;
-        }
-        
-        h1 {
-            color: #e9e9e9;
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 28px;
-            font-weight: 600;
-        }
-        
-        .type-selector {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 25px;
-        }
-        
-        .type-btn {
-            flex: 1;
-            padding: 15px;
-            border: none;
-            border-radius: 0px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-align: center;
-        }
-        
-        .type-btn.needs {
-            background-color: #1b1b1b;
-            color: #cecece;
-            border: 2px solid #7a7a7a;
-        }
-        
-        .type-btn.wants {
-            background-color: #1b1b1b;
-            color: #dddddd;
-            border: 2px solid #5e5e5e;
-        }
-        
-        .type-btn.selected {
-            transform: scale(1.05);
-            color: #e6e6e6;
-            border: 3px solid #844CB8;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-        
-        .quick-names { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 25px; }
-        .quick-chip { padding: 8px 12px; background-color: #1b1b1b; color: #cecece; border: 2px solid #5e5e5e; border-radius: 0; font-size: 14px; font-weight: 600; cursor: pointer; }
-        .quick-chip:hover, .quick-chip.picked { border-color: #844CB8; color: #e6e6e6; }
-        
-        .form-group {
-            margin-bottom: 25px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #5f6368;
-            font-weight: 500;
-            font-size: 15px;
-        }
-        
-        input, select {
-            width: 100%;
-            background-color: #361C4F;
-            color: #BC9EE0;
-            padding: 15px;
-            border: 2px solid #844CB8;
-            border-radius: 0px;
-            font-size: 16px;
-            transition: border-color 0.3s;
-        }
-        
-        input:focus, select:focus {
-            outline: none;
-            border-color: #d5b6ff;
-        }
-        
-        /* REMOVED DOLLAR SIGN STYLES */
-        
-        button[type="submit"] {
-            width: 100%;
-            padding: 18px;
-            background: #844CB8;
-            color: white;
-            border: none;
-            border-radius: 0px;
-            font-size: 18px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.3s, box-shadow 0.3s;
-            margin-top: 10px;
-        }
-        
-        button[type="submit"]:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
-        }
-        
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-        
-        .status {
-            text-align: center;
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 0px;
-            display: none;
-            font-weight: 500;
-        }
-        
-        .success {
-            background-color: #e6f4ea;
-            color: #137333;
-            border: 2px solid #137333;
-            display: block;
-            animation: slideIn 0.5s ease-out;
-        }
-        
-        .error {
-            background-color: #fce8e6;
-            color: #c5221f;
-            border: 2px solid #c5221f;
-            display: block;
-            animation: slideIn 0.5s ease-out;
-        }
-        
-        .loading {
-            text-align: center;
-            color: #667eea;
-            font-size: 16px;
-            margin-top: 15px;
-            display: none;
-        }
-        
-        .loading::after {
-            content: "⠋";
-            animation: dots 1.5s steps(5, end) infinite;
-            font-size: 20px;
-            margin-left: 5px;
-        }
-        
-        @keyframes slideIn {
-            from {
-                transform: translateY(-10px);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-        
-        @keyframes dots {
-            0%, 20% { content: "⠋"; }
-            40% { content: "⠙"; }
-            60% { content: "⠹"; }
-            80% { content: "⠸"; }
-            100% { content: "⠴"; }
-        }
-        
-        .sheet-info {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 25px;
-            font-size: 14px;
-            color: #5f6368;
-            text-align: center;
-            border: 2px dashed #dadce0;
-        }
-        
-        .sheet-info strong {
-            color: #202124;
-        }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    header h1 { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: .2px; }
+    header a { color: var(--muted); font-size: 13px; text-decoration: none; border: 1px solid var(--line); padding: 5px 10px; border-radius: 999px; }
 
-        a.sheet {
-        padding: 20px 60px;
-        border: 1px outset buttonborder;
-        border-radius: 3px;
-        color: buttontext;
-        background-color: buttonface;
-        text-decoration: none;
-        }
-    </style>
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+
+    /* amount */
+    .amount-wrap { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 0 14px; }
+    .amount-wrap span { font-size: 28px; color: var(--muted); font-weight: 500; }
+    #amount {
+        width: 7ch; background: none; border: none; outline: none;
+        color: var(--text); font-size: 52px; font-weight: 700; text-align: center;
+        -moz-appearance: textfield; appearance: textfield; text-align: right; min-width: 1.2ch;
+    }
+    #amount::placeholder { color: #4a3f60; }
+    #amount::-webkit-outer-spin-button, #amount::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    /* inputs */
+    #expenseName, #category {
+        width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+        border-radius: 12px; padding: 13px 14px; font-size: 16px; outline: none; font-family: inherit;
+    }
+    #expenseName:focus, #category:focus { border-color: var(--accent); }
+    #expenseName::placeholder { color: #5a4f70; }
+
+    /* chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .chip {
+        background: var(--bg); color: #cfc6e0; border: 1px solid var(--line); border-radius: 999px;
+        padding: 7px 12px; font-size: 14px; cursor: pointer; font-family: inherit;
+    }
+    .chip.picked { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
+
+    /* group + category row */
+    .row { display: flex; gap: 10px; margin-top: 14px; }
+    .seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; flex: 1; }
+    .seg button {
+        flex: 1; background: none; border: none; color: var(--muted); font-size: 15px; font-weight: 600;
+        border-radius: 9px; padding: 10px 0; cursor: pointer; font-family: inherit;
+    }
+    .seg button.on { background: var(--accent); color: #fff; }
+    #category { flex: 1; padding: 0 12px; appearance: none; -webkit-appearance: none; text-align: center; }
+
+    #submitBtn {
+        width: 100%; margin-top: 16px; background: var(--accent); color: #fff; border: none;
+        border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    #submitBtn:active { transform: scale(.98); }
+    #submitBtn:disabled { opacity: .6; }
+
+    #status {
+        margin-top: 12px; text-align: center; font-size: 14px; min-height: 20px; color: var(--muted);
+    }
+    #status.ok { color: var(--ok); }
+    #status.err { color: var(--err); }
+</style>
 </head>
 <body>
-    <div class="container">
+<div class="app">
+    <header>
         <h1>Bro you gotta save money</h1>
-        
-        <div class="type-selector">
-            <button type="button" class="type-btn needs selected" data-type="Needs">Needs</button>
-            <button type="button" class="type-btn wants" data-type="Wants">Wants</button>
+        <a href="https://docs.google.com/spreadsheets/d/1ZgF24g301_LaqNXUS_iXX3TDjzB4gvlkONK0VdRjwnk/edit" target="_blank" rel="noopener">Sheet ↗</a>
+    </header>
+
+    <form id="expenseForm" class="card" autocomplete="off">
+        <div class="amount-wrap">
+            <input type="number" id="amount" inputmode="decimal" min="0" step="any" placeholder="0" required>
+            <span>₸</span>
         </div>
-        
-        <form id="expenseForm">
-            <input type="hidden" id="expenseType" name="expenseType" value="Needs">
-            
-        <div class="quick-names" id="quickNames"></div>
 
-            <div class="form-group">
-                <label for="category">Type</label>
-                <select id="category">
-                    <option value="Auto">Auto (pick for me)</option>
-                    <option>Food</option>
-                    <option>Groceries</option>
-                    <option>Transport</option>
-                    <option>Subscriptions</option>
-                    <option>Entertainment</option>
-                    <option>Health</option>
-                    <option>Gifts</option>
-                    <option>Shopping</option>
-                    <option>Education</option>
-                    <option>Other</option>
-                </select>
-            </div>
+        <input type="text" id="expenseName" placeholder="What was it?" required>
+        <div class="chips" id="quickNames"></div>
 
-            <div class="form-group">
-                <label for="expenseName">What did you spend on?</label>
-                <input type="text" id="expenseName" placeholder="e.g., Groceries, Gas, Lunch..." required autofocus>
+        <div class="row">
+            <div class="seg" id="typeSeg">
+                <button type="button" data-type="Needs" class="on">Needs</button>
+                <button type="button" data-type="Wants">Wants</button>
             </div>
-            
-            <div class="form-group">
-                <label for="amount">Amount spent</label>
-                <input type="number" id="amount" min="0" placeholder="0.00" required>
-            </div>
-            
-            <button type="submit" id="submitBtn">Add to Google Sheets</button>
-        </form>
-        
-        <div id="loading" class="loading">Sending to Google Sheets</div>
-        
-        <div id="status" class="status"></div>
-        
-        <div class="sheet-info">
-            <a href="https://docs.google.com/spreadsheets/d/1ZgF24g301_LaqNXUS_iXX3TDjzB4gvlkONK0VdRjwnk/edit?gid=0#gid=0">Google Sheets</a>
+            <select id="category" aria-label="Category">
+                <option value="Auto">Auto category</option>
+                <option>Food</option>
+                <option>Groceries</option>
+                <option>Transport</option>
+                <option>Subscriptions</option>
+                <option>Entertainment</option>
+                <option>Health</option>
+                <option>Gifts</option>
+                <option>Shopping</option>
+                <option>Education</option>
+                <option>Other</option>
+            </select>
         </div>
-    </div>
 
-    <script>
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzv2V5CIr6fVYdTaXIGWL71f2n3WSFr1sectMi4-3aC4PGmzZI9YifPeENXnrs4hQpv8w/exec';
-    
-    // Secret token: saved on this device (or passed once as ?token=... in the link)
-    const urlParams = new URLSearchParams(location.search);
-    if (urlParams.get('token')) {
-        localStorage.setItem('et_token', urlParams.get('token'));
-        history.replaceState(null, '', location.pathname);
-    }
-    function getToken() {
-        let t = localStorage.getItem('et_token');
-        if (!t) { t = (prompt('Enter your expense token') || '').trim(); if (t) localStorage.setItem('et_token', t); }
-        return t;
-    }
+        <button type="submit" id="submitBtn">Add expense</button>
+        <div id="status"></div>
+    </form>
+</div>
 
-    // Type selection
-    const typeButtons = document.querySelectorAll('.type-btn');
-    const expenseTypeInput = document.getElementById('expenseType');
-    
-    function updateTypeSelection(selectedType) {
-        typeButtons.forEach(btn => {
-            btn.classList.remove('selected');
-            if (btn.dataset.type === selectedType) {
-                btn.classList.add('selected');
+<script>
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzv2V5CIr6fVYdTaXIGWL71f2n3WSFr1sectMi4-3aC4PGmzZI9YifPeENXnrs4hQpv8w/exec';
+
+// Secret token: saved on this device (or passed once as ?token=... in the link)
+const urlParams = new URLSearchParams(location.search);
+if (urlParams.get('token')) {
+    localStorage.setItem('et_token', urlParams.get('token'));
+    history.replaceState(null, '', location.pathname);
+}
+function getToken() {
+    let t = localStorage.getItem('et_token');
+    if (!t) { t = (prompt('Enter your expense token') || '').trim(); if (t) localStorage.setItem('et_token', t); }
+    return t;
+}
+
+const $ = id => document.getElementById(id);
+const nameEl = $('expenseName'), amountEl = $('amount'), catEl = $('category');
+const statusEl = $('status'), submitBtn = $('submitBtn');
+let expenseType = 'Needs';
+
+// Needs / Wants toggle
+const segBtns = document.querySelectorAll('#typeSeg button');
+function setType(t) {
+    expenseType = t;
+    segBtns.forEach(b => b.classList.toggle('on', b.dataset.type === t));
+}
+segBtns.forEach(b => b.addEventListener('click', () => setType(b.dataset.type)));
+
+// Quick names: [name, category, Needs/Wants] - edit this list freely
+const QUICK_NAMES = [
+    ['Lunch','Food','Needs'], ['Groceries','Groceries','Needs'], ['Bread','Groceries','Needs'],
+    ['Bahandi','Food','Wants'], ['MacDonalds','Food','Wants'], ['Burger King','Food','Wants'],
+    ['Doner','Food','Wants'], ['Parking','Transport','Needs'], ['Onay','Transport','Needs'],
+    ['Yandex','Transport','Needs'], ['BarberShop','Health','Needs'], ['Spotify','Subscriptions','Needs'],
+    ['Movie','Entertainment','Wants']
+];
+const chipsEl = $('quickNames');
+function clearPicked() { chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('picked')); }
+QUICK_NAMES.forEach(([n, c, t]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = n;
+    b.addEventListener('click', () => {
+        nameEl.value = n; catEl.value = c; setType(t);
+        clearPicked(); b.classList.add('picked');
+        amountEl.focus();
+    });
+    chipsEl.appendChild(b);
+});
+// typing your own name unpicks the chip and goes back to automatic category
+nameEl.addEventListener('input', () => {
+    if (chipsEl.querySelector('.picked')) { clearPicked(); catEl.value = 'Auto'; }
+});
+
+function show(msg, cls) {
+    statusEl.className = cls || '';
+    statusEl.textContent = msg;
+}
+
+$('expenseForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const name = nameEl.value.trim();
+    const amount = parseFloat(amountEl.value);
+    if (!name) return show('Enter a name', 'err');
+    if (isNaN(amount) || amount <= 0) return show('Enter an amount above 0', 'err');
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Adding…';
+    show('');
+
+    const url = new URL(GOOGLE_SCRIPT_URL);
+    url.searchParams.append('token', getToken());
+    url.searchParams.append('category', catEl.value);
+    url.searchParams.append('expenseType', expenseType);
+    url.searchParams.append('expenseName', name);
+    url.searchParams.append('amount', amount.toFixed(2));
+    url.searchParams.append('timestamp', Date.now()); // cache buster
+
+    fetch(url)
+        .then(r => r.text())
+        .then(text => {
+            let result;
+            try { result = JSON.parse(text); }
+            catch (err) {
+                const m = text.match(/\{.*\}/);
+                if (!m) throw new Error('Unexpected response');
+                result = JSON.parse(m[0]);
             }
-        });
-        expenseTypeInput.value = selectedType;
-    }
-    
-    typeButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            updateTypeSelection(button.dataset.type);
-        });
-    });
-    
-    // Quick names: [name, category, Needs/Wants] - edit this list freely
-    const QUICK_NAMES = [
-        ['Lunch','Food','Needs'], ['Groceries','Groceries','Needs'], ['Bread','Groceries','Needs'],
-        ['Bahandi','Food','Wants'], ['MacDonalds','Food','Wants'], ['Burger King','Food','Wants'],
-        ['Doner','Food','Wants'], ['Parking','Transport','Needs'], ['Onay','Transport','Needs'],
-        ['Yandex','Transport','Needs'], ['BarberShop','Health','Needs'], ['Spotify','Subscriptions','Needs'],
-        ['Movie','Entertainment','Wants']
-    ];
-    const quickBox = document.getElementById('quickNames');
-    QUICK_NAMES.forEach(([n, c, t]) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'quick-chip'; b.textContent = n;
-        b.addEventListener('click', () => {
-            document.getElementById('expenseName').value = n;
-            document.getElementById('category').value = c;
-            updateTypeSelection(t);
-            quickBox.querySelectorAll('.quick-chip').forEach(x => x.classList.toggle('picked', x === b));
-            document.getElementById('amount').focus();
-        });
-        quickBox.appendChild(b);
-    });
+            if (!(result.success || result.ok)) throw new Error(result.message || result.error || 'Unknown error');
+            show('Added ' + name + ' · ' + amount.toLocaleString('en-US') + '₸ to ' + expenseType, 'ok');
+            nameEl.value = ''; amountEl.value = ''; catEl.value = 'Auto'; clearPicked();
+            amountEl.focus();
+            setTimeout(() => { if (statusEl.classList.contains('ok')) show(''); }, 4000);
+        })
+        .catch(err => show('Failed: ' + err.message, 'err'))
+        .finally(() => { submitBtn.disabled = false; submitBtn.textContent = 'Add expense'; });
+});
 
-    // Form submission using GET instead of POST (to avoid CORS)
-    document.getElementById('expenseForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const submitBtn = document.getElementById('submitBtn');
-        const loading = document.getElementById('loading');
-        const status = document.getElementById('status');
-        
-        // Get form values
-        const expenseType = expenseTypeInput.value;
-        const expenseName = document.getElementById('expenseName').value.trim();
-        let amount = document.getElementById('amount').value;
-        
-        if (!expenseName) {
-            status.className = 'error';
-            status.innerHTML = '❌ Please enter an expense name';
-            status.style.display = 'block';
-            return;
-        }
-        
-        // Format amount
-        amount = parseFloat(amount).toFixed(2);
-        
-        if (isNaN(amount) || amount <= 0) {
-            status.className = 'error';
-            status.innerHTML = '❌ Please enter a valid amount greater than 0';
-            status.style.display = 'block';
-            return;
-        }
-        
-        // Disable button and show loading
-        submitBtn.disabled = true;
-        loading.style.display = 'block';
-        status.style.display = 'none';
-        
-        // Create URL with parameters
-        const url = new URL(GOOGLE_SCRIPT_URL);
-        url.searchParams.append('token', getToken());
-        url.searchParams.append('category', document.getElementById('category').value);
-        url.searchParams.append('expenseType', expenseType);
-        url.searchParams.append('expenseName', expenseName);
-        url.searchParams.append('amount', amount);
-        url.searchParams.append('timestamp', new Date().getTime()); // Cache buster
-        
-        console.log('Sending request to:', url.toString());
-        
-        // Use fetch with GET
-        fetch(url)
-            .then(response => response.text())
-            .then(text => {
-                console.log('Response text:', text);
-                
-                // Try to parse JSON
-                let result;
-                try {
-                    result = JSON.parse(text);
-                } catch (e) {
-                    // If it's not JSON, it might be HTML or text
-                    if (text.includes('success') || text.includes('row')) {
-                        // Try to extract JSON from possible HTML wrapper
-                        const match = text.match(/\{.*\}/);
-                        if (match) {
-                            result = JSON.parse(match[0]);
-                        } else {
-                            throw new Error('Invalid response format');
-                        }
-                    } else {
-                        throw new Error('Unexpected response: ' + text.substring(0, 100));
-                    }
-                }
-                
-                if (result.success || result.ok) {
-                    // Show success
-                    status.className = 'success';
-                    status.innerHTML = `✅ Added to ${expenseType}!<br><small>${expenseName}_${getFormattedDate()} - ${amount}</small>`;
-                    status.style.display = 'block';
-                    
-                    // Clear form
-                    document.getElementById('expenseName').value = '';
-                    document.getElementById('amount').value = '';
-                    document.getElementById('expenseName').focus();
-                    
-                    // Auto-hide message
-                    setTimeout(() => {
-                        status.style.display = 'none';
-                    }, 5000);
-                } else {
-                    throw new Error(result.message || result.error || 'Unknown error');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                status.className = 'error';
-                status.innerHTML = `❌ Error: ${error.message}<br><small>Check console for details</small>`;
-                status.style.display = 'block';
-            })
-            .finally(() => {
-                submitBtn.disabled = false;
-                loading.style.display = 'none';
-            });
-    });
-    
-    // Format amount on blur
-    document.getElementById('amount').addEventListener('blur', function(e) {
-        const value = parseFloat(e.target.value);
-        if (!isNaN(value) && value > 0) {
-            e.target.value = value.toFixed(2);
-        }
-    });
-    
-    // Auto-advance on Enter key
-    document.getElementById('expenseName').addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            document.getElementById('amount').focus();
-        }
-    });
-    
-    document.getElementById('amount').addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            document.getElementById('submitBtn').click();
-        }
-    });
-    
-    // Get formatted date
-    function getFormattedDate() {
-        const now = new Date();
-        return (now.getMonth() + 1).toString().padStart(2, '0') + '/' + 
-               now.getDate().toString().padStart(2, '0');
-    }
-    
-    // Initialize
-    document.getElementById('expenseName').focus();
+nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); amountEl.focus(); } });
+amountEl.focus();
 </script>
 </body>
 </html>
-
