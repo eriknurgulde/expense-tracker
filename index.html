@@ -3,77 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111214">
+<meta name="theme-color" content="#0a1020">
 <title>Expense Tracker</title>
 <style>
     :root {
-        --bg: #111214;
-        --field: #1a1c1f;
-        --line: #2b2e33;
-        --text: #f2f3f4;
-        --muted: #7d828a;
-        --ok: #6fcf97;
-        --err: #ff7b7b;
+        --bg: #0a1020;
+        --surface: #121a2e;
+        --line: #1f2b47;
+        --text: #eef3ff;
+        --muted: #7f8db0;
+        --mint: #3ddc97;
+        --amber: #ffb454;
+        --err: #ff7b8a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-        background: var(--bg); color: var(--text);
+        background: radial-gradient(900px 420px at 50% -80px, rgba(61,220,151,.16), transparent 70%), var(--bg);
+        background-repeat: no-repeat;
+        color: var(--text);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         min-height: 100vh; min-height: 100dvh;
         display: flex; justify-content: center;
-        padding: 28px 18px 24px;
+        padding: 44px 18px 28px;
     }
     .app { width: 100%; max-width: 420px; }
 
+    .hint { text-align: center; color: var(--muted); font-size: 13px; letter-spacing: .6px; text-transform: uppercase; }
     #amount {
         display: block; width: 100%; background: none; border: none; outline: none;
-        color: var(--text); font-size: 56px; font-weight: 700; text-align: center;
-        padding: 14px 0 22px; -moz-appearance: textfield; appearance: textfield;
+        color: var(--text); font-size: 64px; font-weight: 700; text-align: center;
+        padding: 6px 0 22px; letter-spacing: -1px; -moz-appearance: textfield; appearance: textfield;
     }
-    #amount::placeholder { color: #3a3e44; }
+    #amount::placeholder { color: #26335a; }
     #amount::-webkit-outer-spin-button, #amount::-webkit-inner-spin-button { -webkit-appearance: none; }
 
     #expenseName, #category {
-        width: 100%; background: var(--field); color: var(--text); border: 1px solid var(--line);
-        border-radius: 4px; padding: 14px; font-size: 16px; outline: none; font-family: inherit;
+        width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--line);
+        border-radius: 14px; padding: 15px 16px; font-size: 16px; outline: none; font-family: inherit;
     }
-    #expenseName:focus, #category:focus { border-color: #9aa0a8; }
-    #expenseName::placeholder { color: #565b63; }
+    #expenseName:focus, #category:focus { border-color: var(--mint); }
+    #expenseName::placeholder { color: #55648a; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .chip {
-        background: none; color: #b4b8be; border: 1px solid var(--line); border-radius: 4px;
-        padding: 8px 11px; font-size: 14px; cursor: pointer; font-family: inherit;
+        background: var(--surface); color: #c9d4f0; border: 1px solid var(--line); border-radius: 12px;
+        padding: 9px 12px; font-size: 14px; cursor: pointer; font-family: inherit; display: flex; gap: 6px; align-items: center;
     }
-    .chip.picked { background: var(--text); border-color: var(--text); color: #111; font-weight: 600; }
+    .chip.picked { background: rgba(61,220,151,.12); border-color: var(--mint); color: #fff; }
 
-    .row { display: flex; gap: 8px; margin-top: 16px; }
-    .seg { display: flex; flex: 1; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+    .row { display: flex; gap: 8px; margin-top: 18px; }
+    .seg { display: flex; flex: 1.1; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; gap: 4px; }
     .seg button {
-        flex: 1; background: var(--field); border: none; color: var(--muted); font-size: 15px; font-weight: 600;
-        padding: 13px 0; cursor: pointer; font-family: inherit;
+        flex: 1; background: none; border: 1px solid transparent; color: var(--muted); font-size: 15px; font-weight: 600;
+        padding: 11px 0; border-radius: 10px; cursor: pointer; font-family: inherit;
     }
-    .seg button.on { background: #3a3e44; color: var(--text); }
-    #category { flex: 1; appearance: none; -webkit-appearance: none; text-align: center; color: var(--muted); }
+    .seg button[data-type="Needs"].on { background: rgba(61,220,151,.14); border-color: rgba(61,220,151,.5); color: var(--mint); }
+    .seg button[data-type="Wants"].on { background: rgba(255,180,84,.14); border-color: rgba(255,180,84,.5); color: var(--amber); }
+    #category { flex: 1; appearance: none; -webkit-appearance: none; text-align: center; color: var(--muted); padding: 0 10px; }
 
     #submitBtn {
-        width: 100%; margin-top: 18px; background: var(--text); color: #111; border: none;
-        border-radius: 4px; padding: 16px; font-size: 17px; font-weight: 700; cursor: pointer; font-family: inherit;
+        width: 100%; margin-top: 20px; background: linear-gradient(135deg, #46e6a0, #2bc98a); color: #06261a; border: none;
+        border-radius: 14px; padding: 17px; font-size: 17px; font-weight: 700; cursor: pointer; font-family: inherit;
+        box-shadow: 0 8px 24px rgba(61,220,151,.25);
     }
-    #submitBtn:active { opacity: .8; }
-    #submitBtn:disabled { opacity: .5; }
+    #submitBtn:active { transform: scale(.985); }
+    #submitBtn:disabled { opacity: .55; }
 
     #status { margin-top: 14px; text-align: center; font-size: 14px; min-height: 20px; color: var(--muted); }
-    #status.ok { color: var(--ok); }
+    #status.ok { color: var(--mint); }
     #status.err { color: var(--err); }
 
-    .sheet { display: block; text-align: center; margin-top: 26px; color: var(--muted); font-size: 13px; text-decoration: none; }
+    .sheet { display: block; text-align: center; margin-top: 24px; color: var(--muted); font-size: 13px; text-decoration: none; }
 </style>
 </head>
 <body>
 <div class="app">
     <form id="expenseForm" autocomplete="off">
-        <input type="number" id="amount" inputmode="decimal" min="0" step="any" placeholder="0 ₸" required>
+        <div class="hint">New expense · ₸</div>
+        <input type="number" id="amount" inputmode="decimal" min="0" step="any" placeholder="0" required>
 
         <input type="text" id="expenseName" placeholder="What was it?" required>
         <div class="chips" id="quickNames"></div>
@@ -132,19 +139,19 @@ function setType(t) {
 }
 segBtns.forEach(b => b.addEventListener('click', () => setType(b.dataset.type)));
 
-// Quick names: [name, category, Needs/Wants] - edit this list freely
+// Quick names: [name, category, Needs/Wants, emoji] - edit this list freely
 const QUICK_NAMES = [
-    ['Lunch','Food','Needs'], ['Groceries','Groceries','Needs'], ['Bread','Groceries','Needs'],
-    ['Bahandi','Food','Wants'], ['MacDonalds','Food','Wants'], ['Burger King','Food','Wants'],
-    ['Doner','Food','Wants'], ['Parking','Transport','Needs'], ['Onay','Transport','Needs'],
-    ['Yandex','Transport','Needs'], ['BarberShop','Health','Needs'], ['Spotify','Subscriptions','Needs'],
-    ['Movie','Entertainment','Wants']
+    ['Lunch','Food','Needs','🍱'], ['Groceries','Groceries','Needs','🛒'], ['Bread','Groceries','Needs','🥖'],
+    ['Bahandi','Food','Wants','🍔'], ['MacDonalds','Food','Wants','🍟'], ['Burger King','Food','Wants','👑'],
+    ['Doner','Food','Wants','🌯'], ['Parking','Transport','Needs','🅿️'], ['Onay','Transport','Needs','🚌'],
+    ['Yandex','Transport','Needs','🚕'], ['BarberShop','Health','Needs','💈'], ['Spotify','Subscriptions','Needs','🎧'],
+    ['Movie','Entertainment','Wants','🎬']
 ];
 const chipsEl = $('quickNames');
 function clearPicked() { chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('picked')); }
-QUICK_NAMES.forEach(([n, c, t]) => {
+QUICK_NAMES.forEach(([n, c, t, e]) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip'; b.textContent = n;
+    b.type = 'button'; b.className = 'chip'; b.textContent = e + ' ' + n;
     b.addEventListener('click', () => {
         nameEl.value = n; catEl.value = c; setType(t);
         clearPicked(); b.classList.add('picked');
