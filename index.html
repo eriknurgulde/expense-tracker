@@ -23,8 +23,8 @@
         color: var(--text);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         min-height: 100vh; min-height: 100dvh;
-        display: flex; justify-content: center;
-        padding: 44px 18px 28px;
+        display: flex; justify-content: center; align-items: center;
+        padding: 28px 18px;
     }
     .app { width: 100%; max-width: 420px; }
 
@@ -142,10 +142,10 @@ segBtns.forEach(b => b.addEventListener('click', () => setType(b.dataset.type)))
 // Quick names: [name, category, Needs/Wants, emoji] - edit this list freely
 const QUICK_NAMES = [
     ['Lunch','Food','Needs','🍱'], ['Groceries','Groceries','Needs','🛒'], ['Bread','Groceries','Needs','🥖'],
-    ['Bahandi','Food','Wants','🍔'], ['MacDonalds','Food','Wants','🍟'], ['Burger King','Food','Wants','👑'],
+    ['Bahandi','Food','Wants','🍔'], ['MacDonalds','Food','Wants','🍟'], 
     ['Doner','Food','Wants','🌯'], ['Parking','Transport','Needs','🅿️'], ['Onay','Transport','Needs','🚌'],
-    ['Yandex','Transport','Needs','🚕'], ['BarberShop','Health','Needs','💈'], ['Spotify','Subscriptions','Needs','🎧'],
-    ['Movie','Entertainment','Wants','🎬']
+    
+    
 ];
 const chipsEl = $('quickNames');
 function clearPicked() { chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('picked')); }
