@@ -2,103 +2,78 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14101c">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111214">
 <title>Expense Tracker</title>
 <style>
     :root {
-        --bg: #14101c;
-        --card: #1d1729;
-        --line: #2f2542;
-        --text: #f1ecf8;
-        --muted: #8d83a1;
-        --accent: #9b6bd6;
-        --accent-soft: #2c1f45;
-        --ok: #5ec98f;
-        --err: #ff7b86;
+        --bg: #111214;
+        --field: #1a1c1f;
+        --line: #2b2e33;
+        --text: #f2f3f4;
+        --muted: #7d828a;
+        --ok: #6fcf97;
+        --err: #ff7b7b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-        background: var(--bg);
-        color: var(--text);
+        background: var(--bg); color: var(--text);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        min-height: 100vh;
-        min-height: 100dvh;
-        display: flex;
-        justify-content: center;
-        padding: max(20px, env(safe-area-inset-top)) 16px 20px;
+        min-height: 100vh; min-height: 100dvh;
+        display: flex; justify-content: center;
+        padding: 28px 18px 24px;
     }
     .app { width: 100%; max-width: 420px; }
 
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    header h1 { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: .2px; }
-    header a { color: var(--muted); font-size: 13px; text-decoration: none; border: 1px solid var(--line); padding: 5px 10px; border-radius: 999px; }
-
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
-
-    /* amount */
-    .amount-wrap { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 0 14px; }
-    .amount-wrap span { font-size: 28px; color: var(--muted); font-weight: 500; }
     #amount {
-        width: 7ch; background: none; border: none; outline: none;
-        color: var(--text); font-size: 52px; font-weight: 700; text-align: center;
-        -moz-appearance: textfield; appearance: textfield; text-align: right; min-width: 1.2ch;
+        display: block; width: 100%; background: none; border: none; outline: none;
+        color: var(--text); font-size: 56px; font-weight: 700; text-align: center;
+        padding: 14px 0 22px; -moz-appearance: textfield; appearance: textfield;
     }
-    #amount::placeholder { color: #4a3f60; }
+    #amount::placeholder { color: #3a3e44; }
     #amount::-webkit-outer-spin-button, #amount::-webkit-inner-spin-button { -webkit-appearance: none; }
 
-    /* inputs */
     #expenseName, #category {
-        width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line);
-        border-radius: 12px; padding: 13px 14px; font-size: 16px; outline: none; font-family: inherit;
+        width: 100%; background: var(--field); color: var(--text); border: 1px solid var(--line);
+        border-radius: 4px; padding: 14px; font-size: 16px; outline: none; font-family: inherit;
     }
-    #expenseName:focus, #category:focus { border-color: var(--accent); }
-    #expenseName::placeholder { color: #5a4f70; }
+    #expenseName:focus, #category:focus { border-color: #9aa0a8; }
+    #expenseName::placeholder { color: #565b63; }
 
-    /* chips */
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .chip {
-        background: var(--bg); color: #cfc6e0; border: 1px solid var(--line); border-radius: 999px;
-        padding: 7px 12px; font-size: 14px; cursor: pointer; font-family: inherit;
+        background: none; color: #b4b8be; border: 1px solid var(--line); border-radius: 4px;
+        padding: 8px 11px; font-size: 14px; cursor: pointer; font-family: inherit;
     }
-    .chip.picked { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
+    .chip.picked { background: var(--text); border-color: var(--text); color: #111; font-weight: 600; }
 
-    /* group + category row */
-    .row { display: flex; gap: 10px; margin-top: 14px; }
-    .seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; flex: 1; }
+    .row { display: flex; gap: 8px; margin-top: 16px; }
+    .seg { display: flex; flex: 1; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
     .seg button {
-        flex: 1; background: none; border: none; color: var(--muted); font-size: 15px; font-weight: 600;
-        border-radius: 9px; padding: 10px 0; cursor: pointer; font-family: inherit;
+        flex: 1; background: var(--field); border: none; color: var(--muted); font-size: 15px; font-weight: 600;
+        padding: 13px 0; cursor: pointer; font-family: inherit;
     }
-    .seg button.on { background: var(--accent); color: #fff; }
-    #category { flex: 1; padding: 0 12px; appearance: none; -webkit-appearance: none; text-align: center; }
+    .seg button.on { background: #3a3e44; color: var(--text); }
+    #category { flex: 1; appearance: none; -webkit-appearance: none; text-align: center; color: var(--muted); }
 
     #submitBtn {
-        width: 100%; margin-top: 16px; background: var(--accent); color: #fff; border: none;
-        border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 700; cursor: pointer; font-family: inherit;
+        width: 100%; margin-top: 18px; background: var(--text); color: #111; border: none;
+        border-radius: 4px; padding: 16px; font-size: 17px; font-weight: 700; cursor: pointer; font-family: inherit;
     }
-    #submitBtn:active { transform: scale(.98); }
-    #submitBtn:disabled { opacity: .6; }
+    #submitBtn:active { opacity: .8; }
+    #submitBtn:disabled { opacity: .5; }
 
-    #status {
-        margin-top: 12px; text-align: center; font-size: 14px; min-height: 20px; color: var(--muted);
-    }
+    #status { margin-top: 14px; text-align: center; font-size: 14px; min-height: 20px; color: var(--muted); }
     #status.ok { color: var(--ok); }
     #status.err { color: var(--err); }
+
+    .sheet { display: block; text-align: center; margin-top: 26px; color: var(--muted); font-size: 13px; text-decoration: none; }
 </style>
 </head>
 <body>
 <div class="app">
-    <header>
-        <h1>Bro you gotta save money</h1>
-        <a href="https://docs.google.com/spreadsheets/d/1ZgF24g301_LaqNXUS_iXX3TDjzB4gvlkONK0VdRjwnk/edit" target="_blank" rel="noopener">Sheet ↗</a>
-    </header>
-
-    <form id="expenseForm" class="card" autocomplete="off">
-        <div class="amount-wrap">
-            <input type="number" id="amount" inputmode="decimal" min="0" step="any" placeholder="0" required>
-            <span>₸</span>
-        </div>
+    <form id="expenseForm" autocomplete="off">
+        <input type="number" id="amount" inputmode="decimal" min="0" step="any" placeholder="0 ₸" required>
 
         <input type="text" id="expenseName" placeholder="What was it?" required>
         <div class="chips" id="quickNames"></div>
@@ -126,6 +101,7 @@
         <button type="submit" id="submitBtn">Add expense</button>
         <div id="status"></div>
     </form>
+    <a class="sheet" href="https://docs.google.com/spreadsheets/d/1ZgF24g301_LaqNXUS_iXX3TDjzB4gvlkONK0VdRjwnk/edit" target="_blank" rel="noopener">Open sheet ↗</a>
 </div>
 
 <script>
